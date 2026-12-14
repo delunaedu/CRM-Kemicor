@@ -528,6 +528,9 @@ function toDateInput(val) {
 }
 
 const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+const sortByNombre = arr => [...arr].sort((a, b) =>
+  (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' })
+);
 
 // NAVIGATION
 function showView(name) {
@@ -698,10 +701,20 @@ function editCurrentEmp() { if (curEmpId) openModal('empresa', curEmpId); }
 function renderContactos() {
   const q   = (document.getElementById('s-ct').value || '').toLowerCase();
   const eid = document.getElementById('f-emp-ct').value;
-  const list = contactos.filter(c =>
-    (!q   || (c.nombre+' '+(c.apellidos||'')).toLowerCase().includes(q) || (c.cargo||'').toLowerCase().includes(q)) &&
-    (!eid || c.empresa_id === eid)
-  );
+  const list = contactos
+    .filter(c =>
+      (!q   || (c.nombre+' '+(c.apellidos||'')).toLowerCase().includes(q) || (c.cargo||'').toLowerCase().includes(q)) &&
+      (!eid || c.empresa_id === eid)
+    )
+    .sort((a, b) => {
+      const empA = getEmpN(a.empresa_id);
+      const empB = getEmpN(b.empresa_id);
+      if (empA === '—' && empB !== '—') return 1;
+      if (empA !== '—' && empB === '—') return -1;
+      const byEmp = empA.localeCompare(empB, 'es', { sensitivity: 'base' });
+      if (byEmp !== 0) return byEmp;
+      return (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' });
+    });
   document.getElementById('ct-count').textContent = list.length + ' contacto' + (list.length !== 1 ? 's' : '');
   const el = document.getElementById('list-ct');
   if (!list.length) { el.innerHTML = emptyH('👤', 'Sin contactos aún.'); return; }
@@ -948,12 +961,12 @@ function popSectorFilter() {
 function popEmpFilterCt() {
   const sel = document.getElementById('f-emp-ct'); const cur = sel.value;
   sel.innerHTML = '<option value="">Todas las empresas</option>' +
-    empresas.map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
+    sortByNombre(empresas).map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
   sel.value = cur;
 }
 function popEmpSelects() {
   const opts = '<option value="">— sin empresa —</option>' +
-    empresas.map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
+    sortByNombre(empresas).map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
   document.getElementById('c-empresa').innerHTML = opts;
   document.getElementById('i-empresa').innerHTML = opts;
 }
