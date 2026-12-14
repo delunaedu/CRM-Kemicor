@@ -378,7 +378,18 @@
       <input type="hidden" id="e-id">
       <div class="frow">
         <div class="fg"><label>Nombre *</label><input type="text" id="e-nombre"></div>
-        <div class="fg"><label>Sector</label><input type="text" id="e-sector"></div>
+        <div class="fg"><label>Sector</label>
+  <select id="e-sector">
+    <option value="">— Seleccionar —</option>
+    <option>Pinturas y Recubrimientos</option>
+    <option>Calzado</option>
+    <option>Morteros, Adhesivos y Estucos</option>
+    <option>Automotriz</option>
+    <option>No tejidos</option>
+    <option>Composites / Termofijos</option>
+    <option>Otro</option>
+  </select>
+</div>
       </div>
       <div class="frow">
         <div class="fg"><label>Ciudad</label><input type="text" id="e-ciudad"></div>
@@ -914,10 +925,24 @@ function badgeEstado(s) {
 }
 function resBadge(r) { return {Positivo:'b-green',Negativo:'b-red',Pendiente:'b-amber'}[r]||'b-gray'; }
 
+const SECTORES_BASE = [
+  'Pinturas y Recubrimientos',
+  'Calzado',
+  'Morteros, Adhesivos y Estucos',
+  'Automotriz',
+  'No tejidos',
+  'Composites / Termofijos',
+  'Otro'
+];
+
 function popSectorFilter() {
-  const sel = document.getElementById('f-sector'); const cur = sel.value;
-  const secs = [...new Set(empresas.map(e=>e.sector).filter(Boolean))].sort();
-  sel.innerHTML = '<option value="">Todos</option>' + secs.map(s=>`<option>${s}</option>`).join('');
+  const sel = document.getElementById('f-sector');
+  const cur = sel.value;
+  const existentes = empresas.map(e => e.sector).filter(Boolean);
+  const secs = [...new Set([...SECTORES_BASE, ...existentes])];
+  sel.innerHTML = '<option value="">Todos</option>' + secs
+    .map(s => `<option value="${String(s).replace(/"/g, '&quot;')}">${s}</option>`)
+    .join('');
   sel.value = cur;
 }
 function popEmpFilterCt() {
